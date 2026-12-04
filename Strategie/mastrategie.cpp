@@ -2,52 +2,51 @@
 #include <QDebug>
 
 MaStrategie::MaStrategie(Materiel &_materiel)
-        : Strategie(_materiel)
-        , etatCourant(EtatVoiture::Stop)
-
+    : Strategie(_materiel)
+    , etatCourant(EtatVoiture::Stop)
+    , comportementStop(new Stop(distanceLidar, this))
+    , comportementSuivrePiste(new SuivrePiste(distanceLidar, this))
+    , comportementCourant(comportementStop)
 {
-    // Les comportements lisent le même tableau lidar que la stratégie
-    // comportementStop       = new ComportementStop(distanceLidar, this);
-    // comportementSuivreBord = new ComportementSuivreBord(distanceLidar, this);
-    comportementCourant    = comportementStop;      // on démarre à l'arrêt
+    // Les ordres de deplacement des comportements vont vers le materiel
+    connect(comportementStop, &Comportement::deplacer, &materiel, &Materiel::deplacer);
+    connect(comportementSuivrePiste, &Comportement::deplacer, &materiel, &Materiel::deplacer);
 
-    // Les ordres de déplacement des comportements vont vers le matériel
-    connect(comportementStop,       &Comportement::deplacer, &materiel, &Materiel::deplacer);
-    connect(comportementSuivreBord, &Comportement::deplacer, &materiel, &Materiel::deplacer);
-
-    // Quand l'état change, on change de comportement
+    // Quand l'etat change, on change de comportement
     connect(this, &Strategie::changeState, this, &MaStrategie::appliquerEtat);
 }
 
 void MaStrategie::process()
 {
-    // Obstacle le plus proche dans un cône de 60° devant la voiture
-    int devant = distanceMinSecteur(distanceLidar, 0, 30);
+    // Obstacle le plus proche dans un cone devant la voiture
+    int devant = materiel.distanceMinSecteur(170, 190);
 
-    // Si distance trop faible -> Comportement Stop
-    // Sinon                   -> Comportement SuivreBord
-    EtatVoiture nouvelEtat = (devant < SEUIL_STOP) ? EtatVoiture::Stop
-                                                   : EtatVoiture::SuivreBord;
+    // Hysteresis : Stop sous SEUIL_STOP, reprise au-dela de SEUIL_REPRISE
+    EtatVoiture nouvelEtat = etatCourant;
+    if (etatCourant == EtatVoiture::Stop)
+        nouvelEtat = (devant > SEUIL_REPRISE) ? EtatVoiture::SuivrePiste : EtatVoiture::Stop;
+    else
+        nouvelEtat = (devant < SEUIL_STOP) ? EtatVoiture::Stop : EtatVoiture::SuivrePiste;
 
-    // On n'émet que lors d'un vrai changement (pas à chaque trame)
-    if (nouvelEtat != etatCourant) {
+    if (nouvelEtat != etatCourant)
+    {
         etatCourant = nouvelEtat;
         emit changeState(etatCourant);
     }
 
-    // Le comportement actif calcule et envoie son ordre au matériel
     comportementCourant->process();
 }
 
 void MaStrategie::appliquerEtat(EtatVoiture etat)
 {
-    switch (etat) {
+    switch (etat)
+    {
     case EtatVoiture::Stop:
         comportementCourant = comportementStop;
-    break;
-    case EtatVoiture::SuivreBord:
-        comportementCourant = comportementSuivreBord;
-    break;
+        break;
+    case EtatVoiture::SuivrePiste:
+        comportementCourant = comportementSuivrePiste;
+        break;
     }
-    qDebug() << "Nouvel état :" << (etat == EtatVoiture::Stop ? "Stop" : "SuivreBord");
+    qDebug() << "Nouvel etat :" << (etat == EtatVoiture::Stop ? "Stop" : "SuivrePiste");
 }

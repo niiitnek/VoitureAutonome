@@ -1,4 +1,4 @@
-QT = core
+QT = core network
 
 CONFIG += c++17 cmdline
 
@@ -13,7 +13,9 @@ SOURCES += \
         materielsimule.cpp \
         comportement.cpp \
         stop.cpp \
-        strategie.cpp
+        suivrepiste.cpp \
+        strategie.cpp \
+        tcpclient.cpp
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -26,4 +28,6 @@ HEADERS += \
     materielsimule.h \
     comportement.h \
     stop.h \
-    strategie.h
+    suivrepiste.h \
+    strategie.h \
+    tcpclient.h

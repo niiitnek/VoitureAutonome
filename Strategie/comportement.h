@@ -7,7 +7,7 @@ class Comportement : public QObject
 {
     Q_OBJECT
 public:
-    explicit Comportement(std::array<int, 360> &distances);
+    explicit Comportement(std::array<int, 360> &distances, QObject *parent = nullptr);
 protected:
     std::array<int, 360> &distancesLidar;
 public slots:

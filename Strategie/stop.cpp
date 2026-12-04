@@ -6,5 +6,5 @@ Stop::Stop(std::array<int, 360> &distance, QObject *parent)
 
 void Stop::process()
 {
-    emit deplacer(0,0);
+    emit deplacer(0, 0);
 }

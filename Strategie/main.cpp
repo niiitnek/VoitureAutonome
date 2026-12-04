@@ -1,20 +1,21 @@
 #include <QCoreApplication>
 #include <materielsimule.h>
+#include <mastrategie.h>
+#include <QDebug>
 
+// Usage : Strategie [host] [port]
+// Par défaut : 127.0.0.1 port 8880 (voiture n°0 du simulateur)
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    // Set up code that uses the Qt event loop here.
-    // Call QCoreApplication::quit() or QCoreApplication::exit() to quit the application.
-    // A not very useful example would be including
-    // #include <QTimer>
-    // near the top of the file and calling
-    // QTimer::singleShot(5000, &a, &QCoreApplication::quit);
-    // which quits the application after 5 seconds.
+    QString host = (argc > 1) ? argv[1] : "127.0.0.1";
+    int port     = (argc > 2) ? QString(argv[2]).toInt() : 8880;
 
-    // If you do not need a running Qt event loop, remove the call
-    // to QCoreApplication::exec() or use the Non-Qt Plain C++ Application template.
+    MaterielSimule materiel(host, port);
+    MaStrategie strategie(materiel);
+
+    qDebug() << "Strategie démarrée vers" << host << ":" << port;
 
     return QCoreApplication::exec();
 }

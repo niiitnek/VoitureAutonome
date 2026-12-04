@@ -12,6 +12,7 @@ Vehicule::Vehicule(int posX, int posY, int port, Circuit &_circuit)
     , circuit(_circuit)
     , largeurRobot(180)
     , longueurRobot(360)
+    , portVoiture(port)
     , vMax_mm_s(4000)
     , angleRouesMax(20)
     , periode_ms(1)
@@ -112,6 +113,7 @@ void Vehicule::initPos()
     nbTour=0;
     penalite=false;
     accident=false;
+    accidentLoggue=false;
 }
 
 
@@ -166,6 +168,11 @@ void Vehicule::setIsCollisions(bool newIsCollisions)
     isCollisions = newIsCollisions;
 }
 
+void Vehicule::setCollisionsPiste(bool newCollisionsPiste)
+{
+    collisionsPiste = newCollisionsPiste;
+}
+
 void Vehicule::start()
 {
     isRunning=true;
@@ -189,6 +196,12 @@ const array<int, 360> & Vehicule::getDistance() const
 
 void Vehicule::move()
 {
+    // log pour les tests automatisés (trajectoire, 1 point par seconde)
+    static int compteurLogPos = 0;
+    if (++compteurLogPos % 1000 == 0)
+        qDebug()<<"POS port"<<portVoiture<<"x"<<position.x()<<"y"<<position.y()
+                <<"orientation"<<orientation;
+
     if (isRunning and isEnable and !accident)
     //if (orientation<180) orientation++; else orientation=-180;
     {
@@ -237,6 +250,9 @@ void Vehicule::move()
             {
                 if (duree<bestTime) bestTime=duree;
                 nbTour++;
+                // log pour les tests automatisés (tour bouclé)
+                qDebug()<<"LAP port"<<portVoiture<<"tour"<<nbTour
+                        <<"duree_ms"<<duree<<"best_ms"<<bestTime;
             }
             else
             {
@@ -252,6 +268,13 @@ void Vehicule::move()
         isOnStartLine=false;
     }
 
+    if (accident && !accidentLoggue)
+    {
+        accidentLoggue=true;
+        // log pour les tests automatisés (sortie de piste)
+        qDebug()<<"ACCIDENT port"<<portVoiture<<"pos"<<position<<"orientation"<<orientation;
+    }
+
     for (int i=0;i<4;i++)
     {
         if (   ((i==0)and(vitesse_mm_s>0))
@@ -260,16 +283,12 @@ void Vehicule::move()
         {
             auto line=circuit.linesVehicules[indiceMyLines+i];
             QPointF p;
-            for (auto& intersectionLine: circuit.linesDroit)
+            // collisionsPiste : détection de sortie de piste (murs),
+            // désactivable pour les tests (virages plus serrés que le
+            // rayon de braquage minimum de la voiture)
+            if (collisionsPiste)
             {
-                if (line.intersects(intersectionLine,&p)==QLineF::BoundedIntersection)
-                {
-                    accident=true;
-                    break;
-                }
-            }
-            if (!accident)
-                for (auto& intersectionLine: circuit.linesGauche)
+                for (auto& intersectionLine: circuit.linesDroit)
                 {
                     if (line.intersects(intersectionLine,&p)==QLineF::BoundedIntersection)
                     {
@@ -277,6 +296,16 @@ void Vehicule::move()
                         break;
                     }
                 }
+                if (!accident)
+                    for (auto& intersectionLine: circuit.linesGauche)
+                    {
+                        if (line.intersects(intersectionLine,&p)==QLineF::BoundedIntersection)
+                        {
+                            accident=true;
+                            break;
+                        }
+                    }
+            }
 
             if ((!accident)and(isCollisions))
             {

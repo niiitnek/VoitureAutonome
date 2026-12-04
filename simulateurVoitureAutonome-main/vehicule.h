@@ -39,6 +39,7 @@ public:
 
 public slots:
     void setIsCollisions(bool newIsCollisions);
+    void setCollisionsPiste(bool newCollisionsPiste);
     void start();
     void stop();
 
@@ -50,12 +51,14 @@ private:
     double orientationRadian();
     bool isConnected=false;
     bool isCollisions=true;
+    bool collisionsPiste=true;
     bool isOnStartLine=false;
     bool waitFirstTour=true;
     bool isEnable=true;
     int nbTour=0;
 
     bool accident=false;
+    bool accidentLoggue=false;
 
     bool isRunning=false;
     bool penalite=false;
@@ -67,6 +70,7 @@ private:
 
     const double largeurRobot;
     const double longueurRobot;
+    int portVoiture=0;
 
     double vitesse_mm_s;
     const double vMax_mm_s;

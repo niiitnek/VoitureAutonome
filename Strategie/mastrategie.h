@@ -9,7 +9,12 @@ class MaStrategie : public Strategie
     Q_OBJECT
 public:
     explicit MaStrategie(Materiel &_materiel);
-    static constexpr int SEUIL_STOP = 20; //cm?
+    // Filet de sécurité : la reprise dynamique (marche arrière de dégagement)
+    // est gérée dans SuivreCentre ; ce seuil n'arrête la voiture qu'en dernier
+    // recours, si un obstacle est vraiment collé au pare-chocs.
+    static constexpr int SEUIL_STOP = 100; // mm, distance frontale mini
+    static int distanceMinSecteur(const std::array<int, 360> &distances,
+                                  int centreDegres, int demiLargeurDegres);
 public slots:
     void process() override;
 private slots:

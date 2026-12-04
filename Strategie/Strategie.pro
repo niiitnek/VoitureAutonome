@@ -1,4 +1,4 @@
-QT = core
+QT = core network
 
 CONFIG += c++17 cmdline
 
@@ -13,6 +13,10 @@ SOURCES += \
         materielsimule.cpp \
         comportement.cpp \
         stop.cpp \
+        suivrecentre.cpp \
+        correcteur.cpp \
+        correcteurproportionnel.cpp \
+        tcpclient.cpp \
         strategie.cpp
 
 # Default rules for deployment.
@@ -26,4 +30,8 @@ HEADERS += \
     materielsimule.h \
     comportement.h \
     stop.h \
+    suivrecentre.h \
+    correcteur.h \
+    correcteurproportionnel.h \
+    tcpclient.h \
     strategie.h

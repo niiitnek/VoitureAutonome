@@ -20,7 +20,7 @@ signals:
     void changeState(EtatVoiture newState);
 protected:
     Materiel &materiel;
-    array<int, 360>distanceLidar;
+    array<int, 360> &distanceLidar;   // référence : le tableau du matériel, mis à jour par le lidar
 };
 
 #endif // STRATEGIE_H

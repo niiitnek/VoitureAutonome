@@ -3,22 +3,24 @@
 
 #include "strategie.h"
 #include "comportement.h"
+#include "stop.h"
+#include "suivrepiste.h"
 
 class MaStrategie : public Strategie
 {
     Q_OBJECT
 public:
     explicit MaStrategie(Materiel &_materiel);
-    static constexpr int SEUIL_STOP = 20; //cm?
+    static constexpr int SEUIL_STOP = 200;     // mm, devant plus court -> Stop
+    static constexpr int SEUIL_REPRISE = 400;  // mm, devant plus long -> SuivrePiste
 public slots:
     void process() override;
 private slots:
-    // Active le comportement correspondant à l'état annoncé par changeState
     void appliquerEtat(EtatVoiture etat);
 private:
-    EtatVoiture  etatCourant;
+    EtatVoiture etatCourant;
     Comportement *comportementStop;
-    Comportement *comportementSuivreBord;
+    Comportement *comportementSuivrePiste;
     Comportement *comportementCourant;
 };
 

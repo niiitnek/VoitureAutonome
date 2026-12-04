@@ -1,20 +1,21 @@
 #include <QCoreApplication>
-#include <materielsimule.h>
+#include <QDebug>
+#include "materielsimule.h"
+#include "mastrategie.h"
 
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    // Set up code that uses the Qt event loop here.
-    // Call QCoreApplication::quit() or QCoreApplication::exit() to quit the application.
-    // A not very useful example would be including
-    // #include <QTimer>
-    // near the top of the file and calling
-    // QTimer::singleShot(5000, &a, &QCoreApplication::quit);
-    // which quits the application after 5 seconds.
+    QString host = "127.0.0.1";
+    int port = 8880;
+    if (a.arguments().size() > 1) host = a.arguments().at(1);
+    if (a.arguments().size() > 2) port = a.arguments().at(2).toInt();
 
-    // If you do not need a running Qt event loop, remove the call
-    // to QCoreApplication::exec() or use the Non-Qt Plain C++ Application template.
+    qDebug() << "Voiture simulee -> simulateur" << host << "port" << port;
+
+    MaterielSimule materiel(host, port);
+    MaStrategie strategie(materiel);
 
     return QCoreApplication::exec();
 }

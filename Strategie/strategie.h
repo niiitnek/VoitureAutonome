@@ -6,7 +6,7 @@
 
 enum class EtatVoiture {
     Stop,
-    SuivreBord
+    SuivrePiste
 };
 
 class Strategie : public QObject
@@ -20,7 +20,7 @@ signals:
     void changeState(EtatVoiture newState);
 protected:
     Materiel &materiel;
-    array<int, 360>distanceLidar;
+    array<int, 360> &distanceLidar;
 };
 
 #endif // STRATEGIE_H

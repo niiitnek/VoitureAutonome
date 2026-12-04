@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include <QTimer>
 
 MainWindow::MainWindow(int _nbVoitures, QWidget *parent)
     : QMainWindow(parent)
@@ -82,6 +83,27 @@ MainWindow::MainWindow(int _nbVoitures, QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::modeAutomatique(int circuit, bool autoStart, int dureeMs,
+                                 bool collisions)
+{
+    switch (circuit) {
+    case 1: this->circuit.loadCircuit1(); break;
+    case 2: this->circuit.loadCircuit2(); break;
+    case 3: this->circuit.loadCircuit3(); break;
+    case 4: this->circuit.loadCircuit4(); break;
+    }
+    if (!collisions)
+        for (auto& v : this->circuit.listeVoitures)
+        {
+            v->voiture->setCollisionsPiste(false);
+            v->voiture->setIsCollisions(false);
+        }
+    if (autoStart)
+        QTimer::singleShot(1000, this, &MainWindow::start);
+    if (dureeMs > 0)
+        QTimer::singleShot(dureeMs, this, &MainWindow::close);
 }
 
 void MainWindow::createWidgetsNbTours()

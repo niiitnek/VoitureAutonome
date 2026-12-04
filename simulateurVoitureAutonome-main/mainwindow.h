@@ -21,6 +21,11 @@ public:
     MainWindow(int _nbVoitures,QWidget *parent = nullptr);
     ~MainWindow();
 
+    // Mode tests automatisés : charge un circuit, démarre les voitures,
+    // et ferme le simulateur après dureeMs (0 = ne ferme jamais)
+    void modeAutomatique(int circuit, bool autoStart, int dureeMs,
+                         bool collisions = true);
+
 private:
     Ui::MainWindow *ui;
     CircuitWidget circuit;

@@ -8,4 +8,5 @@ https://github.com/victbar/sae_VoitureAutonome/tree/main
 https://github.com/niiitnek/NewVoitureAutonome
 
 ## Link :
-https://www.mdpi.com/1424-8220/23/5/2534
+https://www.mdpi.com/1424-8220/23/5/2534<br>
+https://link.springer.com/article/10.1007/s44443-025-00357-z#Sec5
